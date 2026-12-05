@@ -131,17 +131,24 @@ body {
 .skip-link:focus{top:1rem}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ffb59c;outline-offset:3px}
 .hero-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border-radius:999px;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.12);font-size:.8rem;color:#d8e3fb}
-.probe{margin:0 auto 1.5rem;max-width:36rem}
-.probe-label{margin:0 0 .6rem;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#c3cee6}
-.probe-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
-.probe-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:.65rem;min-height:3.25rem;padding:.5rem 1.15rem .5rem .55rem;border-radius:999px;background:rgba(15,23,42,.72);border:1px solid rgba(255,181,156,.5);color:#fff;font:inherit;font-size:.95rem;font-weight:600;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
-.probe-btn:hover{background:rgba(30,41,59,.9);border-color:#ffb59c}
-.probe-btn::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(var(--p,0)*100%);background:rgba(243,99,45,.3);pointer-events:none}
-.probe-ico{position:relative;flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:#cf4a18;display:grid;place-items:center}
+.probe{margin:0 auto 1.6rem;max-width:25rem}
+.probe-label{margin:0 0 .65rem;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#c3cee6}
+.probe-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.probe-btn{position:relative;overflow:hidden;display:flex;align-items:center;gap:.6rem;width:100%;min-width:0;min-height:3.75rem;padding:.55rem .7rem .6rem .55rem;border-radius:1rem;background:linear-gradient(180deg,rgba(30,41,59,.88),rgba(15,23,42,.88));border:1px solid rgba(255,181,156,.4);box-shadow:0 6px 18px rgba(2,6,23,.35),inset 0 1px 0 rgba(255,255,255,.07);color:#fff;font:inherit;font-size:.95rem;font-weight:600;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .2s,box-shadow .2s}
+.probe-btn:hover{border-color:#ffb59c;transform:translateY(-1px)}
+.probe-btn:active{transform:scale(.98)}
+.probe-btn:focus-visible{outline:2px solid #ffb59c;outline-offset:2px}
+.probe-btn.is-playing{border-color:#ffb59c;box-shadow:0 8px 22px rgba(243,99,45,.3),inset 0 1px 0 rgba(255,255,255,.07)}
+.probe-btn::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p,0)*100%);background:linear-gradient(90deg,#f3632d,#ffb59c);pointer-events:none}
+.probe-ico{flex:none;width:2.25rem;height:2.25rem;border-radius:50%;background:linear-gradient(135deg,#f3632d,#cf4a18);box-shadow:0 2px 8px rgba(207,74,24,.45);display:grid;place-items:center}
 .probe-btn .i-pause,.probe-btn.is-playing .i-play{display:none}
 .probe-btn.is-playing .i-pause{display:block}
-.probe-txt{position:relative;display:flex;flex-direction:column;line-height:1.25}
-.probe-txt small{font-size:.74rem;font-weight:400;color:#c3cee6}
+.probe-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.probe-txt>span{white-space:nowrap}
+.probe-txt small{font-size:.72rem;font-weight:400;color:#c3cee6;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:350px){.probe-row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.probe-btn.is-playing .probe-ico{animation:probePulse 1.8s ease-out infinite}}
+@keyframes probePulse{0%{box-shadow:0 0 0 0 rgba(255,181,156,.55)}100%{box-shadow:0 0 0 .55rem rgba(255,181,156,0)}}
 .probe-more{margin:.8rem 0 0;font-size:.9rem}
 .probe-more a{color:#ffb59c;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -255,8 +262,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
     <div class="probe" role="group" aria-labelledby="probe-label">
       <p id="probe-label" class="probe-label"><span aria-hidden="true">🎧 </span><span data-t="probe-label">Kostenlos reinhören</span></p>
       <div class="probe-row">
-        <button type="button" class="probe-btn" data-probe="krimi" aria-pressed="false" onclick="probeToggle(this)"><span class="probe-ico" aria-hidden="true"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></span><span class="probe-txt"><span data-t="probe-krimi">Krimi</span><small data-t="probe-krimi-sub">39 Sek.</small></span></button>
-        <button type="button" class="probe-btn" data-probe="kids" aria-pressed="false" onclick="probeToggle(this)"><span class="probe-ico" aria-hidden="true"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></span><span class="probe-txt"><span data-t="probe-kids">Drache Tübi</span><small data-t="probe-kids-sub">40 Sek.</small></span></button>
+        <button type="button" class="probe-btn" data-probe="krimi" aria-pressed="false" onclick="probeToggle(this)"><span class="probe-ico" aria-hidden="true"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></span><span class="probe-txt"><span data-t="probe-krimi">Krimi</span><small data-t="probe-krimi-sub">Trailer · 0:44</small></span></button>
+        <button type="button" class="probe-btn" data-probe="kids" aria-pressed="false" onclick="probeToggle(this)"><span class="probe-ico" aria-hidden="true"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></span><span class="probe-txt"><span data-t="probe-kids">Drache Tübi</span><small data-t="probe-kids-sub">Hörprobe · 0:40</small></span></button>
       </div>
       <p id="probe-more" class="probe-more" hidden><a href="#pricing" data-t="probe-more">Neugierig geworden? Zu den Tickets →</a></p>
     </div>
@@ -906,9 +913,10 @@ const translations = {
   'hero-chip-price': ['ab 9,99 € · kein Abo', 'from €9.99 · no subscription'],
   'probe-label': ['Kostenlos reinhören', 'Listen for free'],
   'probe-krimi': ['Krimi', 'Mystery'],
-  'probe-krimi-sub': ['39 Sek.', '39 sec'],
+  'probe-krimi-sub': ['Trailer · 0:44', 'Trailer · 0:45'],
   'probe-kids': ['Drache Tübi', 'Dragon Tübi'],
-  'probe-kids-sub': ['40 Sek.', '40 sec · German'],
+  'probe-kids-sub': ['Hörprobe · 0:40', 'German · 0:40'],
+  'probe-left': ['noch {t}', '{t} left'],
   'probe-more': ['Neugierig geworden? Zu den Tickets →', 'Curious? See the tickets →'],
   'probe-error': ['Die Hörprobe lädt gerade nicht – bitte später noch einmal versuchen.', 'The sample could not be loaded – please try again later.'],
   'hero-cta-start': ['TOUREN ANSEHEN', 'SEE THE TOURS'],
@@ -1200,10 +1208,10 @@ function showShareToast(msg) {
   t._h = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 2600);
 }
 
-// Hörproben im Kopfbereich: frei hörbar, ohne Code. Krimi = Trailer aus den stärksten Sätzen des Prologs (DE/EN,
-// geschnitten mit tools/teaser_krimi.py), Tübi = Prolog der Kindertour.
+// Hörproben im Kopfbereich: frei hörbar, ohne Code. Krimi = Trailer mit den drei Stimmen der Tour (Erzähler,
+// Stadtführer, Heinrich) über einem Spannungsbett – DE/EN, gebaut mit tools/trailer_krimi.py. Tübi = Prolog der Kindertour.
 const PROBE_SRC = {
-  krimi: { de: 'audio/teaser_krimi.mp3', en: 'audio/en/teaser_krimi.mp3' },
+  krimi: { de: 'audio/trailer_krimi.mp3', en: 'audio/en/trailer_krimi.mp3' },
   kids: { de: 'audio/kinder/prolog.mp3', en: 'audio/kinder/prolog.mp3' }
 };
 const probeAudio = new Audio();
@@ -1214,6 +1222,8 @@ function probeReset() {
     b.classList.remove('is-playing');
     b.setAttribute('aria-pressed', 'false');
     b.style.removeProperty('--p');
+    const sub = b.querySelector('small');
+    if (sub) sub.textContent = tr(sub.dataset.t);
   });
 }
 function probeStop() {
@@ -1244,7 +1254,11 @@ probeAudio.addEventListener('pause', () => {
   if (probeBtn) { probeBtn.classList.remove('is-playing'); probeBtn.setAttribute('aria-pressed', 'false'); }
 });
 probeAudio.addEventListener('timeupdate', () => {
-  if (probeBtn && probeAudio.duration) probeBtn.style.setProperty('--p', (probeAudio.currentTime / probeAudio.duration).toFixed(3));
+  if (!probeBtn || !isFinite(probeAudio.duration) || !probeAudio.duration) return;
+  probeBtn.style.setProperty('--p', (probeAudio.currentTime / probeAudio.duration).toFixed(3));
+  const left = Math.max(0, Math.ceil(probeAudio.duration - probeAudio.currentTime));   // Restzeit statt Länge
+  const sub = probeBtn.querySelector('small');
+  if (sub) sub.textContent = tr('probe-left').replace('{t}', Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'));
 });
 probeAudio.addEventListener('ended', () => {
   probeStop();
