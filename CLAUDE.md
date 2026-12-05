@@ -1,6 +1,6 @@
 # TraceTour — Projekt-Memory
 
-## AKTUELLER STAND (25.11.2026) — zuerst lesen
+## AKTUELLER STAND (05.12.2026) — zuerst lesen
 **Zusammenarbeit (rechte Hand / linke Hand):** Es arbeiten zwei Claude-Sessions an TraceTour: eine Cloud-Session (kein Mac-Zugriff, keine Keys) und eine am Mac (ElevenLabs-Key in `.env`, wrangler-Login). Regeln, damit nichts Verbessertes verloren geht:
 1. Vor jeder Arbeit `git fetch` und auf dem aktuellen Stand aufsetzen; nie alte Dateiversionen über neue kopieren.
 2. Solange PR #1 offen ist, Inhalte (Texte, Audios, Bilder) gern auf `main`, Code-Umbauten auf dem PR-Branch. Wer den anderen Zweig einmergt, behält bei Konflikten **Inhalte aus main** und **Code aus dem Branch** – und prüft danach per Test.
@@ -27,6 +27,11 @@
 ### Offen / widersprüchlich (Florian entscheidet)
 - **Hirsch-Wappen:** April-Stadtgang notiert „Hirsch ist das größte Tier auf dem Wappen ✓“ (Krimi-Rätsel Station 0, Antwort „hirsch“). Die Mac-Session hat das Wappen am 27.10. für die Kindertour als „unbelegt“ ersetzt. Beides passt nicht zusammen → vor Ort klären, ggf. Krimi-Rätsel Station 0 anpassen (gesprochener Text + Audio riddle_0).
 - Froschkönig: Krimi sagt „Sie bestellte sofort einen neuen. Schau mal, ob er schon wieder da ist!“ – passt zur Kindertour; Status vor Ort prüfen.
+
+### Hörprobe auf der Startseite (05.12.2026, Mac-Session) – Cache v14
+- Im Kopfbereich von `index.html` stehen direkt unter dem Einleitungstext zwei Knöpfe „🎧 Kostenlos reinhören“: **Krimi** (46 s, EN 43 s) und **Drache Tübi** (40 s, nur Deutsch). Frei hörbar, ohne Code. Nach dem Ende erscheint der Link „Neugierig geworden? Zu den Tickets →“ (`#pricing`).
+- Dateien: `audio/probe_krimi.mp3` und `audio/en/probe_krimi.mp3` sind mit ffmpeg aus dem Prolog geschnitten (bis „Doch das Ministerium hat Wind bekommen.“ / „But the ministry has caught wind.“, kurzes Ausblenden) – KEINE neue Vertonung. Tübi nutzt den vorhandenen `audio/kinder/prolog.mp3` ganz. Wird der Prolog neu vertont, die Proben neu schneiden (Befehl: `ffmpeg -i audio/prologue.mp3 -t 46.0 -af "afade=t=out:st=45.46:d=0.54" -b:a 112k audio/probe_krimi.mp3`; Schnittpunkt dann neu bestimmen).
+- Technik: Gestaltung als eigenes CSS im `<style>`-Block (`.probe…`, kein Tailwind-Neubau nötig), Texte über `data-t` (`probe-*`), Player `probeToggle()` am Ende des Skripts; Sprachwechsel hält die Probe an. `mix_atmo.py` fasst die `probe_*`-Dateien nicht an.
 
 ### Prüfrunde 24./25.11.2026 (Mac-Session) – Aufnahmen, Atmo, Cache v13
 - **Neu vertont (Text war seit dem Faktencheck neuer als die Aufnahme):** DE `story_0, fact_0, anecdote_1, fact_2, story_4, diary_4, anecdote_5, fact_6, anecdote_8, anecdote_12`; EN `story_0, fact_0, fact_2, story_4, diary_4, fact_4, anecdote_5, fact_6, anecdote_12`. Alle per Abschrift (Whisper) gegen das Skript geprüft. Modell bewusst weiter `eleven_multilingual_v2`, damit sie zu den Nachbar-Aufnahmen passen.

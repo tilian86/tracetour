@@ -131,6 +131,19 @@ body {
 .skip-link:focus{top:1rem}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ffb59c;outline-offset:3px}
 .hero-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border-radius:999px;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.12);font-size:.8rem;color:#d8e3fb}
+.probe{margin:0 auto 1.5rem;max-width:36rem}
+.probe-label{margin:0 0 .6rem;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#c3cee6}
+.probe-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.probe-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:.65rem;min-height:3.25rem;padding:.5rem 1.15rem .5rem .55rem;border-radius:999px;background:rgba(15,23,42,.72);border:1px solid rgba(255,181,156,.5);color:#fff;font:inherit;font-size:.95rem;font-weight:600;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.probe-btn:hover{background:rgba(30,41,59,.9);border-color:#ffb59c}
+.probe-btn::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(var(--p,0)*100%);background:rgba(243,99,45,.3);pointer-events:none}
+.probe-ico{position:relative;flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:#cf4a18;display:grid;place-items:center}
+.probe-btn .i-pause,.probe-btn.is-playing .i-play{display:none}
+.probe-btn.is-playing .i-pause{display:block}
+.probe-txt{position:relative;display:flex;flex-direction:column;line-height:1.25}
+.probe-txt small{font-size:.74rem;font-weight:400;color:#c3cee6}
+.probe-more{margin:.8rem 0 0;font-size:.9rem}
+.probe-more a{color:#ffb59c;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <script type="application/ld+json">
@@ -239,6 +252,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
     <p class="font-body text-lg md:text-xl text-slate-200 max-w-3xl mx-auto mb-6 leading-relaxed" data-t="hero-subtitle">
       Ein Stadtspiel zum Mitlaufen: Du folgst einer Spur durch die Altstadt, löst Rätsel an echten Orten und hörst die Geschichte direkt im Ohr. Läuft im Handy-Browser – ohne App, ohne Termin.
     </p>
+    <div class="probe" role="group" aria-labelledby="probe-label">
+      <p id="probe-label" class="probe-label"><span aria-hidden="true">🎧 </span><span data-t="probe-label">Kostenlos reinhören</span></p>
+      <div class="probe-row">
+        <button type="button" class="probe-btn" data-probe="krimi" aria-pressed="false" onclick="probeToggle(this)"><span class="probe-ico" aria-hidden="true"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></span><span class="probe-txt"><span data-t="probe-krimi">Krimi</span><small data-t="probe-krimi-sub">46 Sek.</small></span></button>
+        <button type="button" class="probe-btn" data-probe="kids" aria-pressed="false" onclick="probeToggle(this)"><span class="probe-ico" aria-hidden="true"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></span><span class="probe-txt"><span data-t="probe-kids">Drache Tübi</span><small data-t="probe-kids-sub">40 Sek.</small></span></button>
+      </div>
+      <p id="probe-more" class="probe-more" hidden><a href="#pricing" data-t="probe-more">Neugierig geworden? Zu den Tickets →</a></p>
+    </div>
     <ul class="flex flex-wrap justify-center gap-2 mb-10" aria-label="Die Touren im Überblick">
       <li class="hero-chip"><span aria-hidden="true">🔍</span><span data-t="hero-chip-adult">Krimi ab 10 Jahren</span></li>
       <li class="hero-chip"><span aria-hidden="true">🐉</span><span data-t="hero-chip-kids">Drachenabenteuer für Kinder</span></li>
@@ -883,6 +904,13 @@ const translations = {
   'hero-chip-adult': ['Krimi ab 10 Jahren', 'Mystery for ages 10+'],
   'hero-chip-kids': ['Drachenabenteuer für Kinder', 'Dragon adventure for kids'],
   'hero-chip-price': ['ab 9,99 € · kein Abo', 'from €9.99 · no subscription'],
+  'probe-label': ['Kostenlos reinhören', 'Listen for free'],
+  'probe-krimi': ['Krimi', 'Mystery'],
+  'probe-krimi-sub': ['46 Sek.', '43 sec'],
+  'probe-kids': ['Drache Tübi', 'Dragon Tübi'],
+  'probe-kids-sub': ['40 Sek.', '40 sec · German'],
+  'probe-more': ['Neugierig geworden? Zu den Tickets →', 'Curious? See the tickets →'],
+  'probe-error': ['Die Hörprobe lädt gerade nicht – bitte später noch einmal versuchen.', 'The sample could not be loaded – please try again later.'],
   'hero-cta-start': ['TOUREN ANSEHEN', 'SEE THE TOURS'],
   'hero-cta-how': ['CODE EINLÖSEN', 'REDEEM CODE'],
 
@@ -1071,6 +1099,7 @@ function toggleMobileMenu() {
 }
 function setPageLang(l) {
   currentLang = l;
+  probeStop();
   try { localStorage.setItem('tracetour_lang', l); } catch (e) {}
   document.querySelectorAll('[data-t]').forEach(el => {
     const key = el.dataset.t;
@@ -1170,6 +1199,58 @@ function showShareToast(msg) {
   clearTimeout(t._h);
   t._h = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 2600);
 }
+
+// Hörproben im Kopfbereich: frei hörbar, ohne Code. Krimi = Anfang des Prologs (DE/EN), Tübi = Prolog der Kindertour.
+const PROBE_SRC = {
+  krimi: { de: 'audio/probe_krimi.mp3', en: 'audio/en/probe_krimi.mp3' },
+  kids: { de: 'audio/kinder/prolog.mp3', en: 'audio/kinder/prolog.mp3' }
+};
+const probeAudio = new Audio();
+probeAudio.preload = 'none';
+let probeBtn = null, probeSrc = '';
+function probeReset() {
+  document.querySelectorAll('.probe-btn').forEach(b => {
+    b.classList.remove('is-playing');
+    b.setAttribute('aria-pressed', 'false');
+    b.style.removeProperty('--p');
+  });
+}
+function probeStop() {
+  probeAudio.pause();
+  probeBtn = null; probeSrc = '';
+  probeReset();
+}
+function probeFail() {
+  if (!probeBtn) return;
+  probeStop();
+  showShareToast(tr('probe-error'));
+}
+function probeToggle(btn) {
+  const src = PROBE_SRC[btn.dataset.probe][currentLang === 'en' ? 'en' : 'de'];
+  if (probeBtn === btn && probeSrc === src) {
+    if (probeAudio.paused) probeAudio.play().catch(probeFail); else probeAudio.pause();
+    return;
+  }
+  probeReset();
+  probeBtn = btn; probeSrc = src;
+  probeAudio.src = src;
+  probeAudio.play().catch(probeFail);
+}
+probeAudio.addEventListener('play', () => {
+  if (probeBtn) { probeBtn.classList.add('is-playing'); probeBtn.setAttribute('aria-pressed', 'true'); }
+});
+probeAudio.addEventListener('pause', () => {
+  if (probeBtn) { probeBtn.classList.remove('is-playing'); probeBtn.setAttribute('aria-pressed', 'false'); }
+});
+probeAudio.addEventListener('timeupdate', () => {
+  if (probeBtn && probeAudio.duration) probeBtn.style.setProperty('--p', (probeAudio.currentTime / probeAudio.duration).toFixed(3));
+});
+probeAudio.addEventListener('ended', () => {
+  probeStop();
+  const more = document.getElementById('probe-more');
+  if (more) more.hidden = false;
+});
+probeAudio.addEventListener('error', probeFail);
 
 // Init
 setPageLang(currentLang);
