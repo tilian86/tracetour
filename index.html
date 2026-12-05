@@ -255,7 +255,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
     <div class="probe" role="group" aria-labelledby="probe-label">
       <p id="probe-label" class="probe-label"><span aria-hidden="true">🎧 </span><span data-t="probe-label">Kostenlos reinhören</span></p>
       <div class="probe-row">
-        <button type="button" class="probe-btn" data-probe="krimi" aria-pressed="false" onclick="probeToggle(this)"><span class="probe-ico" aria-hidden="true"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></span><span class="probe-txt"><span data-t="probe-krimi">Krimi</span><small data-t="probe-krimi-sub">46 Sek.</small></span></button>
+        <button type="button" class="probe-btn" data-probe="krimi" aria-pressed="false" onclick="probeToggle(this)"><span class="probe-ico" aria-hidden="true"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></span><span class="probe-txt"><span data-t="probe-krimi">Krimi</span><small data-t="probe-krimi-sub">39 Sek.</small></span></button>
         <button type="button" class="probe-btn" data-probe="kids" aria-pressed="false" onclick="probeToggle(this)"><span class="probe-ico" aria-hidden="true"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></span><span class="probe-txt"><span data-t="probe-kids">Drache Tübi</span><small data-t="probe-kids-sub">40 Sek.</small></span></button>
       </div>
       <p id="probe-more" class="probe-more" hidden><a href="#pricing" data-t="probe-more">Neugierig geworden? Zu den Tickets →</a></p>
@@ -906,7 +906,7 @@ const translations = {
   'hero-chip-price': ['ab 9,99 € · kein Abo', 'from €9.99 · no subscription'],
   'probe-label': ['Kostenlos reinhören', 'Listen for free'],
   'probe-krimi': ['Krimi', 'Mystery'],
-  'probe-krimi-sub': ['46 Sek.', '43 sec'],
+  'probe-krimi-sub': ['39 Sek.', '39 sec'],
   'probe-kids': ['Drache Tübi', 'Dragon Tübi'],
   'probe-kids-sub': ['40 Sek.', '40 sec · German'],
   'probe-more': ['Neugierig geworden? Zu den Tickets →', 'Curious? See the tickets →'],
@@ -1200,9 +1200,10 @@ function showShareToast(msg) {
   t._h = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 2600);
 }
 
-// Hörproben im Kopfbereich: frei hörbar, ohne Code. Krimi = Anfang des Prologs (DE/EN), Tübi = Prolog der Kindertour.
+// Hörproben im Kopfbereich: frei hörbar, ohne Code. Krimi = Trailer aus den stärksten Sätzen des Prologs (DE/EN,
+// geschnitten mit tools/teaser_krimi.py), Tübi = Prolog der Kindertour.
 const PROBE_SRC = {
-  krimi: { de: 'audio/probe_krimi.mp3', en: 'audio/en/probe_krimi.mp3' },
+  krimi: { de: 'audio/teaser_krimi.mp3', en: 'audio/en/teaser_krimi.mp3' },
   kids: { de: 'audio/kinder/prolog.mp3', en: 'audio/kinder/prolog.mp3' }
 };
 const probeAudio = new Audio();
