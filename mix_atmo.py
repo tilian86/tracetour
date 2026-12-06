@@ -14,12 +14,19 @@ Weitere Schalter:
   --nur de|en|kinder   nur ein Teil          --datei story_4   nur Dateien mit diesem Namen
   --lauter 3           Atmo 3 dB lauter (negativ = leiser), gilt für alles, was neu gemischt wird
   --alles              auch unveränderte Dateien neu mischen (nach Änderung der Lautstärke nötig)
+  --lufs -16           Ziel-Lautheit der fertigen Datei (Standard −16 LUFS, wie Trailer und Kindertour)
   --trocken            nur anzeigen, nichts schreiben
 
 Die Klangbetten liegen in atmo/ (11/2026 mit ElevenLabs „Sound Effects“ erzeugt, je 30 s, Schleife).
-Aufnahmen, in die früher schon hörbar Atmo eingemischt wurde (Original verloren), bleiben unberührt.
+Aufnahmen, in die früher schon hörbar Atmo eingemischt wurde (Original verloren), bekommen keine
+zweite Atmo – nur die Lautheit wird angeglichen.
+
+Lautheit (seit 12/2026): Jede fertige Datei wird auf dieselbe Lautheit gebracht (−16 LUFS), Spitzen
+werden weich begrenzt. Vorher schwankte der Krimi von Stück zu Stück um bis zu 8 dB (Heinrich lauter
+als der Erzähler) und war im Schnitt 3–4 dB leiser als die Kindertour – draußen an der Straße zu leise.
+Das Verhältnis Sprache : Atmo bleibt dabei gleich, weil erst gemischt und dann angehoben wird.
 """
-import argparse, hashlib, json, os, shutil, sys, zlib
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, zlib
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +47,9 @@ REL = {"altstadt": -29, "schloss": -29, "markt": -31, "wirtshaus": -31, "park": 
 MIN_DB, MAX_DB = -52.0, -44.0     # Grenzen für den Atmo-Pegel (dBFS)
 SCHON_ATMO = -49.5                # Pausenpegel, ab dem eine Aufnahme als „hat schon Atmo“ gilt
 FADE_IN, FADE_OUT, KREUZ = 1500, 2500, 800
+ZIEL_LUFS = -16.0                 # Lautheit der fertigen Datei (EBU R128)
+SPITZE = 0.89                     # Begrenzer: lauteste Spitze ca. −1 dBFS
+FF = str(FFMPEG) if FFMPEG.exists() else "ffmpeg"
 
 KRIMI = {0: "schloss", 1: "altstadt", 2: "altstadt", 3: "altstadt", 4: "altstadt", 5: "markt", 6: "markt",
          7: "altstadt", 8: "wirtshaus", 9: "park", 10: "park", 11: "park", 12: "park", 13: "altstadt",
@@ -71,6 +81,29 @@ def pegel(seg):
     return float(np.percentile(innen, 1)), float(np.percentile(r, 90))
 
 
+def lautheit(pfad):
+    """Integrierte Lautheit einer Datei in LUFS (EBU R128), None wenn nicht messbar."""
+    out = subprocess.run([FF, "-hide_banner", "-nostats", "-i", str(pfad), "-af", "ebur128", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    m = re.findall(r"I:\s+(-?\d+(?:\.\d+)?) LUFS", out)
+    return float(m[-1]) if m else None
+
+
+def schreiben(seg, ziel, lufs):
+    """Schreibt die fertige Mischung als MP3: auf Ziel-Lautheit gebracht, Spitzen weich begrenzt.
+    Gibt die Anhebung in dB zurück."""
+    with tempfile.TemporaryDirectory() as tmp:
+        wav, mp3 = Path(tmp) / "mix.wav", Path(tmp) / "fertig.mp3"
+        seg.export(str(wav), format="wav")
+        ist = lautheit(wav)
+        hub = 0.0 if ist is None else lufs - ist
+        subprocess.run([FF, "-v", "error", "-y", "-i", str(wav), "-af",
+                        f"volume={hub:.2f}dB,alimiter=limit={SPITZE}:attack=4:release=60:level=disabled",
+                        "-ar", "44100", "-ac", "2", "-codec:a", "libmp3lame", "-b:a", "128k", str(mp3)], check=True)
+        shutil.move(str(mp3), str(ziel))
+    return hub
+
+
 def sha(p):
     return hashlib.sha1(p.read_bytes()).hexdigest()
 
@@ -95,6 +128,7 @@ def main():
     ap.add_argument("--datei")
     ap.add_argument("--lauter", type=float, default=0.0)
     ap.add_argument("--alles", action="store_true")
+    ap.add_argument("--lufs", type=float, default=ZIEL_LUFS)
     ap.add_argument("--trocken", action="store_true")
     a = ap.parse_args()
 
@@ -127,9 +161,12 @@ def main():
             boden, laut = pegel(stimme)
             if boden >= SCHON_ATMO:
                 n_alt += 1
-                print(f"  {key:22s} hat schon Atmo (Pausen {boden:5.1f} dB) – bleibt")
-                if not a.trocken:
-                    stand[key] = {"fertig": sha(ziel), "bett": None}
+                if a.trocken or not roh.exists():
+                    print(f"  {key:22s} hat schon Atmo (Pausen {boden:5.1f} dB) – keine zweite")
+                else:                                  # immer aus der gesicherten Fassung, nie Datei auf sich selbst
+                    hub = schreiben(stimme.set_frame_rate(44100).set_channels(2), ziel, a.lufs)
+                    print(f"  {key:22s} hat schon Atmo (Pausen {boden:5.1f} dB) – nur Lautheit {hub:+.1f} dB")
+                    stand[key] = {"fertig": sha(ziel), "bett": None, "lufs": a.lufs}
                 continue
             ziel_db = max(MIN_DB, min(MAX_DB, laut + REL[b])) + a.lauter
             print(f"  {key:22s} + {b:9s} {ziel_db:5.1f} dB (Sprache {laut:5.1f}, Pausen vorher {boden:5.1f})")
@@ -139,8 +176,8 @@ def main():
             stimme = stimme.set_frame_rate(44100).set_channels(2)
             start = zlib.crc32(key.encode()) % 20000
             atmo = bett(b, len(stimme), start).apply_gain(ziel_db + 30.0).fade_in(FADE_IN).fade_out(FADE_OUT)
-            stimme.overlay(atmo).export(str(ziel), format="mp3", bitrate="128k")
-            stand[key] = {"fertig": sha(ziel), "bett": b, "db": round(ziel_db, 1)}
+            hub = schreiben(stimme.overlay(atmo), ziel, a.lufs)
+            stand[key] = {"fertig": sha(ziel), "bett": b, "db": round(ziel_db, 1), "lufs": a.lufs, "hub": round(hub, 1)}
     if not a.trocken:
         ROH.mkdir(exist_ok=True)
         STAND.write_text(json.dumps(stand, indent=1, sort_keys=True))
