@@ -33,6 +33,7 @@
 - Jetzt: alle 98 Krimi-Aufnahmen (DE + EN) einheitlich bei ca. −16,5 LUFS (Ziel −16; das MP3-Schreiben kostet ~0,4 dB), Kindertour war schon gleichmäßig (−16,0 ± 0,4) und blieb unberührt. Keine neue Vertonung – nur Pegel + weicher Spitzenbegrenzer; Längen unverändert geprüft.
 - Eingebaut in `mix_atmo.py` (Schalter `--lufs`, Standard −16): erst Sprache + Atmo mischen, dann gemeinsam anheben → Verhältnis Sprache : Atmo bleibt. Die 12 alten Aufnahmen mit eingebackener Atmo bekommen nur die Lautheit (aus der gesicherten Fassung in `audio_roh/`). **Nie die fertigen Dateien von Hand lauter machen** – `mix_atmo.py` hält sie sonst für Neuaufnahmen und überschreibt das saubere Original.
 - Alle 98 Dateien stehen in `MEDIA_REFRESH` (sw.js).
+- **Entschieden (Florian, 06.12.):** Der Spannungsklang aus dem Trailer (Klangteppich, tickende Uhr) kommt NICHT in die Tour. Er hat eine A/B-Hörprobe mit Heinrichs Tagebuch gehört und findet die bisherige leise Orts-Atmo besser. Nicht erneut vorschlagen.
 
 ### Hörprobe auf der Startseite (05.12.2026, Mac-Session) – Cache v16
 - Im Kopfbereich von `index.html` stehen direkt unter dem Einleitungstext zwei gleich große Karten-Knöpfe „🎧 Kostenlos reinhören“: **Krimi** (Trailer, DE 0:44 / EN 0:45) und **Drache Tübi** (Hörprobe 0:40, nur Deutsch). Frei hörbar, ohne Code. Beim Abspielen zeigt die Unterzeile die Restzeit („noch 0:31“), unten läuft ein Fortschrittsstrich. Nach dem Ende erscheint der Link „Neugierig geworden? Zu den Tickets →“ (`#pricing`).
