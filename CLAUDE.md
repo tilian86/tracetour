@@ -1,6 +1,6 @@
 # TraceTour — Projekt-Memory
 
-## AKTUELLER STAND (06.12.2026) — zuerst lesen
+## AKTUELLER STAND (07.12.2026) — zuerst lesen
 **Zusammenarbeit (rechte Hand / linke Hand):** Es arbeiten zwei Claude-Sessions an TraceTour: eine Cloud-Session (kein Mac-Zugriff, keine Keys) und eine am Mac (ElevenLabs-Key in `.env`, wrangler-Login). Regeln, damit nichts Verbessertes verloren geht:
 1. Vor jeder Arbeit `git fetch` und auf dem aktuellen Stand aufsetzen; nie alte Dateiversionen über neue kopieren.
 2. Solange PR #1 offen ist, Inhalte (Texte, Audios, Bilder) gern auf `main`, Code-Umbauten auf dem PR-Branch. Wer den anderen Zweig einmergt, behält bei Konflikten **Inhalte aus main** und **Code aus dem Branch** – und prüft danach per Test.
@@ -28,6 +28,12 @@
 - **Hirsch-Wappen:** April-Stadtgang notiert „Hirsch ist das größte Tier auf dem Wappen ✓“ (Krimi-Rätsel Station 0, Antwort „hirsch“). Die Mac-Session hat das Wappen am 27.10. für die Kindertour als „unbelegt“ ersetzt. Beides passt nicht zusammen → vor Ort klären, ggf. Krimi-Rätsel Station 0 anpassen (gesprochener Text + Audio riddle_0).
 - Froschkönig: Krimi sagt „Sie bestellte sofort einen neuen. Schau mal, ob er schon wieder da ist!“ – passt zur Kindertour; Status vor Ort prüfen.
 
+### Krimi neu eingeordnet: Stadtführung für Erwachsene & Familien, ab 8 (07.12.2026, Mac-Session) – Cache v18
+Florians Wunsch (07.12.): „ab 10“ war zu hoch und ließ den Krimi wie ein Kinderprodukt wirken; die Seite klang nach „nur gamifizierter Stadtspaziergang“.
+- **Einordnung jetzt überall:** Krimi = **Stadtführung zum Mitspielen für Erwachsene und Familien, Kinder ab etwa 8 in Begleitung** (Rätsel sind Beobachtungsaufgaben, nichts Gruseliges; Grenze ist die Länge von ~2 h und die Erwachsenen-Sprache der Fakten). Kindertour bleibt 5–10.
+- **Stadtführungs-Faktor sichtbar:** Unterzeile oben („… hörst an jeder Station, was dort wirklich passiert ist“), neuer erster Punkt bei „Was dich erwartet“ (`tour-feat-0`: Fakten und Anekdoten an allen 17 Stationen, DNA-Entdeckung im Schloss bis „Hier kotzte Goethe“), FAQ „Für wen sind die Touren geeignet?“, Seitentitel „Stadtführung mit Rätseln in Tübingen“, Meta/OG/JSON-LD, Teilen-Text, Fußzeile, `code.html`, `app.html`-Beschreibung, `flyer.html`. Das Wort „gamifiziert“ steht auf den Verkaufsseiten nicht mehr.
+- **Noch offen:** `agb.html` Zeile 37 sagt weiter „(ab 10 Jahren)“ und „gamifizierte Audio-Stadttouren“. Ändern heißt: neues PDF mit neuem Datum in `rechtstexte/`, `LEGAL_PDFS` in `checkout-worker/worker.js` anpassen, Worker neu ausrollen. Erst machen, wenn Florian mit der neuen Wortwahl zufrieden ist.
+
 ### Lautheit angeglichen (06.12.2026, Mac-Session) – Cache v17
 - Messung: Der Krimi war im Schnitt 3–4 dB leiser als Trailer und Kindertour und schwankte von Stück zu Stück (DE −21,8 … −14,4 LUFS, EN −23,8 … −15,6; Heinrich lauter als Erzähler/Stadtführer). Draußen an der Straße heißt das: ständig nachregeln.
 - Jetzt: alle 98 Krimi-Aufnahmen (DE + EN) einheitlich bei ca. −16,5 LUFS (Ziel −16; das MP3-Schreiben kostet ~0,4 dB), Kindertour war schon gleichmäßig (−16,0 ± 0,4) und blieb unberührt. Keine neue Vertonung – nur Pegel + weicher Spitzenbegrenzer; Längen unverändert geprüft.
@@ -48,7 +54,7 @@
 - **Neu vertont (Text war seit dem Faktencheck neuer als die Aufnahme):** DE `story_0, fact_0, anecdote_1, fact_2, story_4, diary_4, anecdote_5, fact_6, anecdote_8, anecdote_12`; EN `story_0, fact_0, fact_2, story_4, diary_4, fact_4, anecdote_5, fact_6, anecdote_12`. Alle per Abschrift (Whisper) gegen das Skript geprüft. Modell bewusst weiter `eleven_multilingual_v2`, damit sie zu den Nachbar-Aufnahmen passen.
 - **Kleine Textkorrekturen (Text + Aufnahme):** Station 13 Hölderlin-Denkmal „steht heute … errichtet 1881 … zwölf Jahre nach Heinrichs Flucht“ (Geschichte spielt 1869); Station 5 „Beichtstuhl“ → „Chorgestühl“ (Stiftskirche ist evangelisch); Station 9 „ein Viertele“. Nur Bildschirm: Schlusstexte (`epilogP2–P4`: „Forschung“ statt „Formel“ veröffentlicht, „am Polytechnikum, der heutigen ETH“), EN-Anzeigetexte an EN-Skript/-Aufnahme angeglichen (Fakten Station 1, 3, 10; Geschichte Station 2 und 7).
 - **Atmo neu aufgebaut:** Der alte Ordner `~/Downloads/Atmo` ist weg. Neue Klangbetten liegen in `atmo/` (ElevenLabs „Sound Effects“, je 30 s Schleife: altstadt, schloss, markt, wirtshaus, park, fluss, nacht). `mix_atmo.py` ist NEU geschrieben (ersetzt auch `mix_atmo_en.py`): mischt aus dem sauberen Original in `audio_roh/` (nur lokal am Mac, `.gitignore`) nach `audio/`, erkennt Neuaufnahmen selbst, Lautstärke per `--lauter N --alles` änderbar. Atmo liegt ca. 29–31 dB unter der Sprache. 95 Dateien gemischt (Krimi DE+EN inkl. Rätsel/Bonus/Prolog/Schluss, Kindertour); 12 alte Dateien mit bereits hörbarer Atmo blieben unberührt.
-- **Nach jeder Neuaufnahme:** `python3 mix_atmo.py` laufen lassen, Datei in `MEDIA_REFRESH` eintragen, `CORE_CACHE` hochzählen (jetzt `v17`).
+- **Nach jeder Neuaufnahme:** `python3 mix_atmo.py` laufen lassen, Datei in `MEDIA_REFRESH` eintragen, `CORE_CACHE` hochzählen (jetzt `v18`).
 - **Kindertour-Stimme fehlt:** Tübis Stimme (`TUBI_VOICE` in `generate_audio_kinder.py`) ist nicht mehr im ElevenLabs-Konto (HTTP 404 voice_not_found). Kinder-Aufnahmen können derzeit NICHT neu erzeugt werden; geplante Korrektur Nonnenhaus („Siehst du den Anbau direkt über dem Wasser?“ statt „Früher gab es einen Anbau …“) deshalb zurückgestellt. Die Originale ohne Atmo liegen in `audio_roh/kinder/` und in der Git-Historie.
 - **Mobil-Anzeige** (kleine Handys, Finale) am 24.11. korrigiert (Commit 36f6bb3). Zusätzliche Rätsel-Antworten akzeptiert (Hirsch/stag, Radlerkönig-Varianten, Klo-Varianten).
 - **Offen (kein Blamier-Risiko):** DE-Schlusswort sagt „fare well, Ermittler“; Rätsel-Gegenstände Station 10/12/15 vor Ort ungeprüft; Kindertour „Wie viele Stocherkähne siehst du gerade?“ (Winter), Froschkönig „2025 gestohlen“ ungeprüft; Weinfass Krimi „rund 85.000“ vs. Kindertour „84.000 Liter“.
