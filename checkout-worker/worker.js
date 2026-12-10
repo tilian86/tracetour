@@ -183,7 +183,7 @@ async function assignCode(env, meta) {
 // Rechtstexte als PDF-Anhang (Vertragsbestätigung nach § 312f BGB). Bei neuer AGB-Fassung:
 // neue PDFs mit neuem Datum in /rechtstexte/ ablegen und hier eintragen (alte bleiben liegen).
 const LEGAL_PDFS = [
-  { filename: 'TraceTour-AGB.pdf', url: 'https://tracetour.de/rechtstexte/agb-2026-11-18.pdf' },
+  { filename: 'TraceTour-AGB.pdf', url: 'https://tracetour.de/rechtstexte/agb-2026-12-10.pdf' },
   { filename: 'TraceTour-Widerrufsbelehrung.pdf', url: 'https://tracetour.de/rechtstexte/widerruf-2026-11-18.pdf' },
 ];
 
@@ -287,10 +287,16 @@ async function sendCodeMail(env, { to, name, code, tour, cap, session }) {
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
       body: JSON.stringify(body),
     });
-    if (!resp.ok) console.error('Resend error:', resp.status, await resp.text());
+    if (!resp.ok) {
+      const detail = (await resp.text()).slice(0, 500);
+      console.error('Resend error:', resp.status, detail);
+      // Grund festhalten (ohne Kundendaten), damit er sich später nachlesen lässt
+      await env.CODES.put('meta:mailerror', JSON.stringify({ ts: Date.now(), status: resp.status, detail, code }), { expirationTtl: 30 * 86400 });
+    }
     return resp.ok;
   } catch (e) {
     console.error('Resend fetch failed:', e);
+    try { await env.CODES.put('meta:mailerror', JSON.stringify({ ts: Date.now(), status: 0, detail: String(e).slice(0, 500), code }), { expirationTtl: 30 * 86400 }); } catch (_) {}
     return false;
   }
 }
